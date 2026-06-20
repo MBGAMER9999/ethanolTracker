@@ -54,10 +54,7 @@ select {
 }
 
 .hero {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 24px;
-  align-items: center;
+  display: block;
   margin-bottom: 22px;
 }
 
@@ -81,9 +78,8 @@ h2 {
 }
 
 h1 {
-  max-width: 10ch;
-  font-size: clamp(2.4rem, 8vw, 5.6rem);
-  line-height: 0.9;
+  font-size: clamp(2.35rem, 8vw, 4.8rem);
+  line-height: 0.95;
 }
 
 h2 {
@@ -102,14 +98,12 @@ h2 {
   line-height: 1.6;
 }
 
-.profile-card,
 .bac-display {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-.profile-card span,
 .bac-display > div {
   min-height: 82px;
   border: 1px solid var(--stroke);
@@ -119,7 +113,6 @@ h2 {
   color: var(--muted);
 }
 
-.profile-card strong,
 .bac-display strong,
 .stat-card strong {
   display: block;
@@ -263,6 +256,15 @@ select:focus {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.main-metric {
+  grid-column: span 3;
+}
+
+.main-metric strong {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1;
+}
+
 .bac-display span,
 .stat-card span {
   color: var(--muted);
@@ -278,6 +280,11 @@ select:focus {
   background: rgba(57, 214, 191, 0.12);
   color: #dffdf8;
   font-weight: 850;
+}
+
+.compact-setting {
+  max-width: 260px;
+  margin: 16px 0 0;
 }
 
 .status-box.warn {
@@ -397,7 +404,6 @@ td {
 }
 
 @media (max-width: 900px) {
-  .hero,
   .grid,
   .stats-grid,
   .bac-display {
@@ -413,13 +419,48 @@ td {
 
   .panel {
     border-radius: 16px;
-    padding: 18px;
+    padding: 16px;
   }
 
-  .profile-card,
   .form-row,
   .button-row {
     grid-template-columns: 1fr;
+  }
+
+  .quick-section {
+    padding: 14px;
+  }
+
+  .preset-list {
+    grid-template-columns: 1fr;
+  }
+
+  .bac-display {
+    gap: 10px;
+  }
+
+  .bac-display > div,
+  .stat-card {
+    min-height: auto;
+    padding: 14px;
+  }
+
+  .main-metric {
+    grid-column: span 1;
+  }
+
+  .main-metric strong {
+    font-size: 2.15rem;
+  }
+
+  .stats-grid {
+    gap: 10px;
+  }
+
+  th,
+  td {
+    padding: 12px 8px;
+    font-size: 0.92rem;
   }
 
   .list-heading {

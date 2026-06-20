@@ -10,16 +10,7 @@
   <main class="app-shell">
     <section class="hero panel reveal">
       <div>
-        <p class="eyebrow">Personal tracker</p>
-        <h1>Alcohol Intake Today</h1>
-        <p class="intro">A private one-page tracker for logging drinks, estimating BAC, and seeing a rough sober-around time.</p>
-      </div>
-      <div class="profile-card" aria-label="Fixed profile values">
-        <span>Age <strong>18</strong></span>
-        <span>Sex <strong>Male</strong></span>
-        <span>Weight <strong>100 kg</strong></span>
-        <span>Height <strong>200 cm</strong></span>
-        <span>Body fat <strong>14%</strong></span>
+        <h1>Ethanol Tracker</h1>
       </div>
     </section>
 
@@ -59,7 +50,7 @@
 
         <div class="form-row">
           <label>
-            Drink time
+            Drink time auto-updates until you edit it
             <input id="drink-time" type="time">
           </label>
           <label>
@@ -81,43 +72,28 @@
       <section class="panel reveal">
         <div class="section-title">
           <p class="eyebrow">BAC estimate</p>
-          <h2>Current state</h2>
-        </div>
-
-        <div class="form-row">
-          <label>
-            Metabolism rate
-            <select id="metabolism-rate">
-              <option value="0.010">Slow</option>
-              <option value="0.015" selected>Average</option>
-              <option value="0.020">Fast</option>
-            </select>
-          </label>
-          <label>
-            Manual time since first drink
-            <input id="hours-since-first" type="number" min="0" step="0.25" placeholder="Auto">
-          </label>
+          <h2>Right now</h2>
         </div>
 
         <div class="bac-display">
-          <div>
+          <div class="main-metric">
             <span>Estimated BAC</span>
             <strong id="estimated-bac">0.000%</strong>
+          </div>
+          <div class="main-metric">
+            <span>Sober around</span>
+            <strong id="sober-around">Now</strong>
+          </div>
+          <div>
+            <span>Expected peak</span>
+            <strong id="peak-bac">0.000%</strong>
           </div>
           <div>
             <span>Alcohol remaining</span>
             <strong id="alcohol-remaining">0.0 g</strong>
           </div>
           <div>
-            <span>Estimated sober around</span>
-            <strong id="sober-around">Now</strong>
-          </div>
-          <div>
-            <span>Peak estimate</span>
-            <strong id="peak-bac">0.000%</strong>
-          </div>
-          <div>
-            <span>Calories from alcohol</span>
+            <span>Alcohol calories</span>
             <strong id="alcohol-calories">0 kcal</strong>
           </div>
           <div>
@@ -127,25 +103,33 @@
         </div>
 
         <div class="status-box" id="effect-status">Little to no noticeable effects</div>
+        <label class="compact-setting">
+          Metabolism rate
+          <select id="metabolism-rate">
+            <option value="0.010">Slow</option>
+            <option value="0.015" selected>Average</option>
+            <option value="0.020">Fast</option>
+          </select>
+        </label>
         <p class="disclaimer">These are rough estimates only and are not medical advice. Real BAC varies by food, timing, health, medication, drink accuracy, and metabolism. Do not use this to decide whether it is safe to drive.</p>
       </section>
     </section>
 
-    <section class="stats-grid reveal" aria-label="Today statistics">
+    <section class="stats-grid reveal" aria-label="Current session statistics">
       <article class="stat-card">
-        <span>Total drinks today</span>
+        <span>Session drinks</span>
         <strong id="stat-drinks">0</strong>
       </article>
       <article class="stat-card">
-        <span>Total alcohol grams today</span>
+        <span>Session alcohol grams</span>
         <strong id="stat-grams">0.0 g</strong>
       </article>
       <article class="stat-card">
-        <span>Strongest drink today</span>
+        <span>Strongest drink</span>
         <strong id="stat-strongest">None</strong>
       </article>
       <article class="stat-card">
-        <span>Average ABV today</span>
+        <span>Average ABV</span>
         <strong id="stat-average-abv">0.0%</strong>
       </article>
       <article class="stat-card">
@@ -161,8 +145,8 @@
     <section class="panel reveal drink-panel">
       <div class="section-title list-heading">
         <div>
-          <p class="eyebrow">Today</p>
-          <h2>Drink list</h2>
+          <p class="eyebrow">Session</p>
+          <h2>Current session</h2>
         </div>
         <p><strong id="summary-drinks">0</strong> drinks, <strong id="summary-grams">0.0 g</strong></p>
       </div>
@@ -181,7 +165,7 @@
           </thead>
           <tbody id="drink-list"></tbody>
         </table>
-        <p class="empty-state" id="empty-state">No drinks logged today.</p>
+        <p class="empty-state" id="empty-state">No drinks logged in the current session.</p>
       </div>
     </section>
   </main>

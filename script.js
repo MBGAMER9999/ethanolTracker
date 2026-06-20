@@ -30,7 +30,6 @@ const amountInput = document.querySelector("#drink-amount");
 const timeInput = document.querySelector("#drink-time");
 const absorptionInput = document.querySelector("#absorption-setting");
 const metabolismInput = document.querySelector("#metabolism-rate");
-const hoursInput = document.querySelector("#hours-since-first");
 const savePresetButton = document.querySelector("#save-preset");
 const presetList = document.querySelector("#preset-list");
 const drinkList = document.querySelector("#drink-list");
@@ -51,6 +50,7 @@ const peakBac = document.querySelector("#peak-bac");
 const alcoholCalories = document.querySelector("#alcohol-calories");
 const standardDrinks = document.querySelector("#standard-drinks");
 const effectStatus = document.querySelector("#effect-status");
+let timeWasEdited = false;
 
 function loadJson(key, fallback) {
   try {
@@ -101,16 +101,10 @@ function saveSettings() {
   });
 }
 
-function isToday(dateString) {
-  const drinkDate = new Date(dateString);
-  const now = new Date();
-  return drinkDate.getFullYear() === now.getFullYear()
-    && drinkDate.getMonth() === now.getMonth()
-    && drinkDate.getDate() === now.getDate();
-}
-
-function getTodayDrinks() {
-  return loadDrinks().filter((drink) => isToday(drink.createdAt));
+function getSessionDrinks() {
+  const sessionWindowHours = 18;
+  const cutoff = Date.now() - (sessionWindowHours * 36e5);
+  return loadDrinks().filter((drink) => new Date(drink.createdAt).getTime() >= cutoff);
 }
 
 function gramsForDrink(drink) {
@@ -140,20 +134,23 @@ function todayAtTime(timeValue) {
   const [hours, minutes] = timeValue.split(":").map(Number);
   const date = new Date();
   date.setHours(hours, minutes, 0, 0);
+  if (date.getTime() - Date.now() > 60 * 60000) {
+    date.setDate(date.getDate() - 1);
+  }
   return date;
 }
 
 function setCurrentTimeDefault() {
+  if (timeWasEdited) return;
   const now = new Date();
   timeInput.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
-function calculateBacAt(drinks, targetDate, metabolismRate, manualHours) {
+function calculateBacAt(drinks, targetDate, metabolismRate) {
   if (!drinks.length) return 0;
 
   const firstDrinkMs = Math.min(...drinks.map((drink) => new Date(drink.createdAt).getTime()));
-  const manualOffset = Number.isFinite(manualHours) ? manualHours * 36e5 : null;
-  const effectiveNow = manualOffset === null ? targetDate.getTime() : firstDrinkMs + manualOffset;
+  const effectiveNow = targetDate.getTime();
 
   const absorbedBac = drinks.reduce((sum, drink) => {
     const drinkTime = new Date(drink.createdAt).getTime();
@@ -174,7 +171,7 @@ function calculatePeakBac(drinks, metabolismRate) {
 
   for (let minutes = 0; minutes <= 720; minutes += 5) {
     const future = new Date(now.getTime() + minutes * 60000);
-    peak = Math.max(peak, calculateBacAt(drinks, future, metabolismRate, NaN));
+    peak = Math.max(peak, calculateBacAt(drinks, future, metabolismRate));
   }
 
   return peak;
@@ -183,12 +180,12 @@ function calculatePeakBac(drinks, metabolismRate) {
 function estimateSoberDate(drinks, metabolismRate) {
   if (!drinks.length) return null;
   const now = new Date();
-  let lastBac = calculateBacAt(drinks, now, metabolismRate, NaN);
+  let lastBac = calculateBacAt(drinks, now, metabolismRate);
   let hasBeenAboveZero = lastBac > 0;
 
   for (let minutes = 5; minutes <= 24 * 60; minutes += 5) {
     const future = new Date(now.getTime() + minutes * 60000);
-    const bac = calculateBacAt(drinks, future, metabolismRate, NaN);
+    const bac = calculateBacAt(drinks, future, metabolismRate);
 
     if (bac > 0.0005) {
       hasBeenAboveZero = true;
@@ -227,21 +224,12 @@ function getDisplayEffect(currentBac, peakBacValue) {
   return effect;
 }
 
-function estimateHoursSinceFirst(drinks) {
-  if (!drinks.length) return 0;
-  const firstTime = Math.min(...drinks.map((drink) => new Date(drink.createdAt).getTime()));
-  return Math.max(0, (Date.now() - firstTime) / 36e5);
-}
-
-function updateHoursPlaceholder(drinks) {
-  const estimatedHours = estimateHoursSinceFirst(drinks);
-  hoursInput.placeholder = drinks.length ? `Auto: ${estimatedHours.toFixed(2)}` : "Auto";
-}
-
 function fillDrinkForm(drink) {
   nameInput.value = drink.name;
   abvInput.value = drink.abv;
   amountInput.value = drink.amountMl;
+  timeWasEdited = false;
+  setCurrentTimeDefault();
   nameInput.focus();
 }
 
@@ -334,8 +322,7 @@ function renderStats(drinks) {
 
 function renderBac(drinks, totalGrams) {
   const metabolismRate = Number.parseFloat(metabolismInput.value);
-  const enteredHours = Number.parseFloat(hoursInput.value);
-  const bac = calculateBacAt(drinks, new Date(), metabolismRate, enteredHours);
+  const bac = calculateBacAt(drinks, new Date(), metabolismRate);
   const peak = calculatePeakBac(drinks, metabolismRate);
   const remainingGrams = bac / 100 * PROFILE.weightKg * 1000 * PROFILE.widmarkFactor;
   const soberDate = estimateSoberDate(drinks, metabolismRate);
@@ -352,8 +339,8 @@ function renderBac(drinks, totalGrams) {
 }
 
 function render() {
-  const drinks = getTodayDrinks();
-  updateHoursPlaceholder(drinks);
+  const drinks = getSessionDrinks();
+  setCurrentTimeDefault();
   renderPresets();
   renderDrinks(drinks);
   const totalGrams = renderStats(drinks);
@@ -383,6 +370,7 @@ function addDrinkFromForm() {
   form.reset();
   const settings = loadSettings();
   absorptionInput.value = settings.absorption;
+  timeWasEdited = false;
   setCurrentTimeDefault();
   render();
   return true;
@@ -432,11 +420,15 @@ drinkList.addEventListener("click", (event) => {
   render();
 });
 
-[hoursInput, metabolismInput, absorptionInput].forEach((input) => {
+[metabolismInput, absorptionInput].forEach((input) => {
   input.addEventListener("input", () => {
     saveSettings();
     render();
   });
+});
+
+timeInput.addEventListener("input", () => {
+  timeWasEdited = true;
 });
 
 function init() {
@@ -444,6 +436,10 @@ function init() {
   metabolismInput.value = String(settings.metabolismRate);
   absorptionInput.value = settings.absorption;
   setCurrentTimeDefault();
+  setInterval(() => {
+    setCurrentTimeDefault();
+    render();
+  }, 30000);
   render();
 }
 
